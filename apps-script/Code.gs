@@ -206,28 +206,41 @@ function queryOrders(phoneIn) {
 }
 
 /* ================= LINE 通知 ================= */
-function notifyLine(text) {
+// 讀取時自動清掉空格、換行、引號與看不到的符號
+function lineKeys() {
   const p = PropertiesService.getScriptProperties();
-  const token = p.getProperty('LINE_TOKEN'), to = p.getProperty('LINE_USER_ID');
-  if (!token || !to) return;
-  try {
-    UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + token.trim() },
-      payload: JSON.stringify({ to: to.trim(), messages: [{ type: 'text', text: text.slice(0, 4900) }] })
-    });
-  } catch (e) { console.log('LINE 通知失敗：' + e); }
+  const token = String(p.getProperty('LINE_TOKEN') || '').replace(/[^A-Za-z0-9+\/=]/g, '');
+  const to = String(p.getProperty('LINE_USER_ID') || '').replace(/[^A-Za-z0-9]/g, '');
+  return { token: token, to: to };
 }
-function testLine() {
-  const p = PropertiesService.getScriptProperties();
-  const token = p.getProperty('LINE_TOKEN'), to = p.getProperty('LINE_USER_ID');
-  if (!token || !to) throw new Error('請先在「專案設定 → 指令碼屬性」新增 LINE_TOKEN 和 LINE_USER_ID');
-  const res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+function pushLine(text) {
+  const k = lineKeys();
+  if (!k.token || !k.to) return null;
+  return UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { Authorization: 'Bearer ' + token.trim() },
-    payload: JSON.stringify({ to: to.trim(), messages: [{ type: 'text', text: '🍓 草莓軟Q糖團購通知測試成功！' }] })
+    headers: { Authorization: 'Bearer ' + k.token },
+    payload: JSON.stringify({ to: k.to, messages: [{ type: 'text', text: text.slice(0, 4900) }] })
   });
+}
+function notifyLine(text) {
+  try { pushLine(text); } catch (e) { console.log('LINE 通知失敗：' + e); }
+}
+/** 設定好 LINE_TOKEN、LINE_USER_ID 後執行這個測試 */
+function testLine() {
+  const k = lineKeys();
+  if (!k.token || !k.to) throw new Error('請先在「專案設定 → 指令碼屬性」新增 LINE_TOKEN 和 LINE_USER_ID');
+  const res = pushLine('🍓 草莓軟Q糖團購通知測試成功！');
   console.log(res.getResponseCode() + ' ' + res.getContentText());
+}
+/** 檢查兩個值的格式（不會顯示內容） */
+function checkLine() {
+  const p = PropertiesService.getScriptProperties();
+  const raw = String(p.getProperty('LINE_TOKEN') || ''), rawId = String(p.getProperty('LINE_USER_ID') || '');
+  const k = lineKeys();
+  console.log('LINE_TOKEN：原本 ' + raw.length + ' 字，清理後 ' + k.token.length + ' 字（正常約 170 字）' +
+    (raw.length !== k.token.length ? '，已自動刪掉 ' + (raw.length - k.token.length) + ' 個多餘符號' : ''));
+  console.log('LINE_USER_ID：清理後 ' + k.to.length + ' 字（正常 33 字）、開頭' + (k.to[0] === 'U' ? '是 U ✔' : '不是 U ✘'));
+  if (k.token.length < 100 && k.to.length > 100) console.log('⚠️ 兩個值好像放反了');
 }
 
 /* ================= 工具 ================= */
