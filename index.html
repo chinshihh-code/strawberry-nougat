@@ -124,6 +124,7 @@ main{max-width:900px;margin:0 auto;padding:22px 16px 40px}
 .fld .tip{font-size:12.5px;color:var(--muted)}
 .fld.bad input{border-color:var(--red)}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);cursor:pointer;font-weight:400;white-space:nowrap}
+.line-tip{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--pink-d);background:var(--pink-l);border-radius:12px;padding:10px 14px}
 .ship-box{border-radius:14px;background:var(--pink-l);border:1px solid #f4c2ca;padding:12px 14px;font-size:14px;color:#7a1c2c;margin-bottom:12px}
 .summary{margin-top:22px;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#fdeeee);border:1px solid var(--gold-l);padding:16px 18px}
 .summary .row{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
@@ -391,8 +392,8 @@ footer .deco{font-size:22px;letter-spacing:6px}
         <div class="grid">
           <div class="fld"><label>姓名 <em>*</em></label><input id="name" autocomplete="name"></div>
           <div class="fld"><label>手機 <em>*</em></label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxx"><span class="tip">查詢訂單、回報匯款都會用到</span></div>
-          <div class="fld"><label>LINE 暱稱</label><input id="lineName" placeholder="方便聯絡用"></div>
         </div>
+        <div class="line-tip">💬 如需聯繫，請加入官方 LINE <a class="btn pink sm" href="https://lin.ee/W0ZGhCE" target="_blank" rel="noopener" style="text-decoration:none">加入官方 LINE</a></div>
 
         <div class="step"><span class="n">3</span>7-11 店到店收件資料</div>
         <div class="ship-box">🏪 只提供 <b>7-11 店到店</b>寄送，每箱運費 60 元。</div>
@@ -581,7 +582,7 @@ $('#orderForm').onsubmit = async e => {
   if (mark('#store', !$('#store').value.trim())) bad.push('門市名稱');
   if (mark('#storeCode', !/^\d{5,6}$/.test($('#storeCode').value.trim()))) bad.push('門市店號（5–6 位數字）');
   if (bad.length) { $('#orderMsg').textContent = '請確認：' + bad.join('、'); return; }
-  const data = { action: 'order', qtyA: a, qtyB: b, name: $('#name').value.trim(), phone: normPhone($('#phone').value), lineName: $('#lineName').value.trim(),
+  const data = { action: 'order', qtyA: a, qtyB: b, name: $('#name').value.trim(), phone: normPhone($('#phone').value), 
     recipient: $('#rName').value.trim(), rPhone: normPhone($('#rPhone').value), store: $('#store').value.trim(), storeCode: $('#storeCode').value.trim(), note: $('#note').value.trim() };
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = '送出中…'; $('#orderMsg').textContent = '';
   try {
