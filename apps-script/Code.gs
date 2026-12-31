@@ -243,6 +243,16 @@ function checkLine() {
   if (k.token.length < 100 && k.to.length > 100) console.log('⚠️ 兩個值好像放反了');
 }
 
+/** 找出 LINE_TOKEN 裡的特殊字元（只顯示位置和代碼，不顯示內容） */
+function whichChar() {
+  const r = String(PropertiesService.getScriptProperties().getProperty('LINE_TOKEN') || '');
+  let found = 0;
+  for (let i = 0; i < r.length; i++) {
+    if (!/[A-Za-z0-9+\/=]/.test(r[i])) { found++; console.log('第 ' + (i + 1) + ' 個字，字元代碼 ' + r.charCodeAt(i)); }
+  }
+  console.log('總長 ' + r.length + '，特殊字元 ' + found + ' 個');
+}
+
 /* ================= 工具 ================= */
 function fail(msg) { return { ok: false, msg: msg }; }
 function safe(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
